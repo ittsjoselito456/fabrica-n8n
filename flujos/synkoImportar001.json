@@ -1,0 +1,478 @@
+{
+  "id": "synkoImportar001",
+  "name": "91 · Importar Excel",
+  "nodes": [
+    {
+      "id": "2facc4e1-54d9-58df-bf83-cd1c24f22cb9",
+      "name": "Formulario",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "authentication": "n8nUserAuth",
+        "formTitle": "Importar Excel",
+        "formDescription": "La primera fila debe tener los títulos. La primera columna será el nombre o la referencia de cada registro. Máximo 1.000 filas.",
+        "formFields": {
+          "values": [
+            {
+              "fieldName": "departamento",
+              "fieldLabel": "Departamento",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Contabilidad / Finanzas"
+                  },
+                  {
+                    "option": "Recursos humanos"
+                  },
+                  {
+                    "option": "Subvenciones"
+                  },
+                  {
+                    "option": "Auditoría"
+                  },
+                  {
+                    "option": "Comercial"
+                  },
+                  {
+                    "option": "Fabricación"
+                  },
+                  {
+                    "option": "Desarrollo"
+                  },
+                  {
+                    "option": "Stocks"
+                  },
+                  {
+                    "option": "Regulatorio"
+                  },
+                  {
+                    "option": "Consumidor"
+                  },
+                  {
+                    "option": "Transferencia"
+                  },
+                  {
+                    "option": "Nuevas naves"
+                  },
+                  {
+                    "option": "Maquinaria"
+                  },
+                  {
+                    "option": "Fastacel"
+                  },
+                  {
+                    "option": "Mantenimiento"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldName": "tipo",
+              "fieldLabel": "Tipo",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Producto"
+                  },
+                  {
+                    "option": "Cliente"
+                  },
+                  {
+                    "option": "Proveedor"
+                  },
+                  {
+                    "option": "Máquina"
+                  },
+                  {
+                    "option": "Pedido"
+                  },
+                  {
+                    "option": "Procedimiento"
+                  },
+                  {
+                    "option": "Tarea"
+                  },
+                  {
+                    "option": "Otro"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldName": "archivo",
+              "fieldLabel": "Archivo .xlsx",
+              "fieldType": "file",
+              "requiredField": true,
+              "multipleFiles": false,
+              "acceptFileTypes": ".xlsx"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Guardar"
+        }
+      },
+      "webhookId": "0c250cb9-3828-5e46-9b88-b8e050f26fa0"
+    },
+    {
+      "id": "430d8d07-0488-5a83-a0e1-ef292782c137",
+      "name": "Preparar tabla",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "fabrica_datos",
+        "columns": {
+          "column": [
+            {
+              "name": "departamento",
+              "type": "string"
+            },
+            {
+              "name": "tipo",
+              "type": "string"
+            },
+            {
+              "name": "titulo",
+              "type": "string"
+            },
+            {
+              "name": "contenido",
+              "type": "string"
+            },
+            {
+              "name": "responsable",
+              "type": "string"
+            },
+            {
+              "name": "fecha",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "fd537f49-c584-5952-a6ec-ca8d5f38bd18",
+      "name": "Recuperar archivo",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": 2
+      }
+    },
+    {
+      "id": "7c711d9a-9e03-558b-99a4-8f617428a7d1",
+      "name": "Leer Excel",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        680,
+        0
+      ],
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "archivo",
+        "options": {}
+      }
+    },
+    {
+      "id": "b405b479-1bca-5126-a57a-e9f522f58889",
+      "name": "Máximo 1000",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        900,
+        0
+      ],
+      "parameters": {
+        "maxItems": 1000
+      }
+    },
+    {
+      "id": "14e1bb11-bea3-5948-b9b0-c6e58803a00a",
+      "name": "Datos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "23d0b647-b801-58fc-b0f3-788b939760f1",
+              "name": "departamento",
+              "value": "={{ $('Formulario').first().json.departamento }}",
+              "type": "string"
+            },
+            {
+              "id": "1a9e9073-45d2-5c9f-9c13-c7a32920fb29",
+              "name": "tipo",
+              "value": "={{ $('Formulario').first().json.tipo }}",
+              "type": "string"
+            },
+            {
+              "id": "027eec98-05b5-503c-a078-6eb070d7be68",
+              "name": "titulo",
+              "value": "={{ String(Object.values($json)[0] ?? 'Sin título') }}",
+              "type": "string"
+            },
+            {
+              "id": "3661b890-af6f-5faf-9fbd-170c64bf98cc",
+              "name": "contenido",
+              "value": "={{ Object.entries($json).map(([k, v]) => k + ': ' + v).join('; ') }}",
+              "type": "string"
+            },
+            {
+              "id": "a403e8a0-12ba-526a-91ae-f9b28ec57561",
+              "name": "responsable",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "8d3fd0f4-d97e-58d6-87bd-a0c67a767b7a",
+              "name": "fecha",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e416ad47-f776-5e46-a852-fb2656c944bf",
+      "name": "Guardar en la tabla",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1340,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "fabrica_datos"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "departamento": "={{ $json.departamento }}",
+            "tipo": "={{ $json.tipo }}",
+            "titulo": "={{ $json.titulo }}",
+            "contenido": "={{ $json.contenido }}",
+            "responsable": "={{ $json.responsable }}",
+            "fecha": "={{ $json.fecha }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "departamento",
+              "displayName": "departamento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "titulo",
+              "displayName": "titulo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "contenido",
+              "displayName": "contenido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "responsable",
+              "displayName": "responsable",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c9d0d950-faa9-5711-b969-1d4b5373505b",
+      "name": "Confirmación",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        0
+      ],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "Guardado",
+        "completionMessage": "={{ 'Filas guardadas: ' + $('Guardar en la tabla').all().length }}",
+        "options": {}
+      },
+      "executeOnce": true,
+      "webhookId": "7e069e45-2a29-56a9-be6f-bf3666fb2d48"
+    }
+  ],
+  "connections": {
+    "Formulario": {
+      "main": [
+        [
+          {
+            "node": "Preparar tabla",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Recuperar archivo",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Preparar tabla": {
+      "main": [
+        [
+          {
+            "node": "Recuperar archivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recuperar archivo": {
+      "main": [
+        [
+          {
+            "node": "Leer Excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Excel": {
+      "main": [
+        [
+          {
+            "node": "Máximo 1000",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Máximo 1000": {
+      "main": [
+        [
+          {
+            "node": "Datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos": {
+      "main": [
+        [
+          {
+            "node": "Guardar en la tabla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar en la tabla": {
+      "main": [
+        [
+          {
+            "node": "Confirmación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

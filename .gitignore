@@ -1,0 +1,15 @@
+# Claves, datos y registros: nunca al repositorio
+.env
+*.key
+copia-n8n/
+*.sqlite*
+diagnostico.txt
+reparacion.txt
+registro-*.txt
+error-voz.txt
+*.log
+*.zip
+# Excel con datos reales; solo se sube la plantilla vacía
+*.xlsx
+!Plantilla Stocks.xlsx
+~$*

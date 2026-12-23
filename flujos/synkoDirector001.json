@@ -1,0 +1,324 @@
+{
+  "id": "synkoDirector001",
+  "name": "00 · Director",
+  "nodes": [
+    {
+      "id": "db93c792-c78d-53e1-8fe6-2c684cb1b38e",
+      "name": "Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "public": true,
+        "mode": "hostedChat",
+        "authentication": "n8nUserAuth",
+        "initialMessages": "Hola, soy el Director. Dime qué necesitas y se lo paso al departamento que corresponda.",
+        "options": {
+          "title": "Fábrica de agentes · Synkotech",
+          "subtitle": "Pregunta y el Director te lleva al departamento adecuado",
+          "inputPlaceholder": "Escribe tu pregunta",
+          "responseMode": "lastNode"
+        }
+      },
+      "webhookId": "91165ce5-a2d9-50bf-b390-03dacd783b38"
+    },
+    {
+      "id": "507c390b-ae9d-5ecc-a52b-a78ff180f453",
+      "name": "Decidir departamento",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "Eliges qué departamento debe atender el mensaje. Responde SOLO con el número, sin nada más. Si no encaja en ninguno, responde 0.\n\n1 = Contabilidad / Finanzas\n2 = Recursos humanos\n3 = Subvenciones\n4 = Auditoría\n5 = Comercial\n6 = Fabricación\n7 = Desarrollo\n8 = Stocks\n9 = Regulatorio\n10 = Consumidor\n11 = Transferencia\n12 = Nuevas naves\n13 = Maquinaria\n14 = Fastacel\n15 = Mantenimiento"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "70258ba4-5e16-545b-9e1c-3ac9892eeef5",
+      "name": "Gemini",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        220
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0,
+          "maxOutputTokens": 4096
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "geminiSynko00001",
+          "name": "Gemini Synkotech"
+        }
+      }
+    },
+    {
+      "id": "4cd80e82-05e0-5e7b-a93b-b57a14b89474",
+      "name": "Elegido",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        540,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e6df2346-9278-58e9-be9e-a7d07e088c0c",
+              "name": "numero",
+              "value": "={{ (() => {\n  const nombres = {\"1\": \"Contabilidad / Finanzas\", \"2\": \"Recursos humanos\", \"3\": \"Subvenciones\", \"4\": \"Auditoría\", \"5\": \"Comercial\", \"6\": \"Fabricación\", \"7\": \"Desarrollo\", \"8\": \"Stocks\", \"9\": \"Regulatorio\", \"10\": \"Consumidor\", \"11\": \"Transferencia\", \"12\": \"Nuevas naves\", \"13\": \"Maquinaria\", \"14\": \"Fastacel\", \"15\": \"Mantenimiento\"};\n  const limpiar = t => String(t ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\n  const pregunta = limpiar($('Chat').first().json.chatInput);\n  const directo = Object.keys(nombres).filter(n => limpiar(nombres[n]).split(' / ').some(x => pregunta.includes(x)));\n  if (directo.length === 1) return directo[0];\n  const n = (String($json.text ?? '').match(/\\d+/) || ['0'])[0];\n  return nombres[n] ? n : '0';\n})() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8219ab4b-3227-57b0-a94c-a2fcf23dcd68",
+      "name": "¿Hay departamento?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ce35d6d5-0a2e-5694-9af6-a70492ee6383",
+              "leftValue": "={{ $json.numero }}",
+              "rightValue": "0",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9713749b-ba90-5bdc-b497-765aa5a2c78d",
+      "name": "Llamar al agente",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1000,
+        -100
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ 'synkoDepto' + $json.numero.padStart(6, '0') }}"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chatInput": "={{ $('Chat').first().json.chatInput }}",
+            "sessionId": "={{ $('Chat').first().json.sessionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chatInput",
+              "displayName": "chatInput",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "sessionId",
+              "displayName": "sessionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5914f0b4-6489-5744-985c-9a6e7ede40bd",
+      "name": "Respuesta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1220,
+        -100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "355a6d36-82b0-510f-9d3b-30082adac351",
+              "name": "output",
+              "value": "={{ '**' + ({\"1\": \"Contabilidad / Finanzas\", \"2\": \"Recursos humanos\", \"3\": \"Subvenciones\", \"4\": \"Auditoría\", \"5\": \"Comercial\", \"6\": \"Fabricación\", \"7\": \"Desarrollo\", \"8\": \"Stocks\", \"9\": \"Regulatorio\", \"10\": \"Consumidor\", \"11\": \"Transferencia\", \"12\": \"Nuevas naves\", \"13\": \"Maquinaria\", \"14\": \"Fastacel\", \"15\": \"Mantenimiento\"})[$('Elegido').first().json.numero] + '**\\n\\n' + $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bc8a87d4-acfc-51de-9ec5-e0e0d7b27159",
+      "name": "Pedir aclaración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1000,
+        120
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "672d7e8f-b7b9-52e1-8047-9fcc3120422a",
+              "name": "output",
+              "value": "No sé a qué departamento pasarlo. Dime uno de estos:\n\n- Contabilidad / Finanzas\n- Recursos humanos\n- Subvenciones\n- Auditoría\n- Comercial\n- Fabricación\n- Desarrollo\n- Stocks\n- Regulatorio\n- Consumidor\n- Transferencia\n- Nuevas naves\n- Maquinaria\n- Fastacel\n- Mantenimiento",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "91a50baa-27c8-5f3f-bb2e-f880bd24f722",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -240
+      ],
+      "parameters": {
+        "content": "## Director\nLee el mensaje, elige un departamento y devuelve la respuesta de su agente.\n\nSi añades un agente nuevo, inclúyelo en **Decidir departamento**, **Elegido** y **Respuesta**.",
+        "height": 200,
+        "width": 420
+      }
+    }
+  ],
+  "connections": {
+    "Chat": {
+      "main": [
+        [
+          {
+            "node": "Decidir departamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Decidir departamento",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir departamento": {
+      "main": [
+        [
+          {
+            "node": "Elegido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegido": {
+      "main": [
+        [
+          {
+            "node": "¿Hay departamento?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay departamento?": {
+      "main": [
+        [
+          {
+            "node": "Llamar al agente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir aclaración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Llamar al agente": {
+      "main": [
+        [
+          {
+            "node": "Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

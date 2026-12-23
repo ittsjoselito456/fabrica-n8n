@@ -1,0 +1,11 @@
+[
+  {
+    "id": "geminiSynko00001",
+    "name": "Gemini Synkotech",
+    "type": "googlePalmApi",
+    "data": {
+      "host": "http://puerta:8081",
+      "apiKey": "PEGA_AQUI_TU_CLAVE"
+    }
+  }
+]

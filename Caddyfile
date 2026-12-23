@@ -1,0 +1,33 @@
+{
+	admin off
+	auto_https off
+}
+
+http://localhost:5678, http://127.0.0.1:5678 {
+	redir /voz /voz/
+	handle_path /voz/* {
+		root * /srv/voz
+		header Cache-Control no-cache
+		header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
+		file_server
+	}
+	handle {
+		reverse_proxy n8n:5678
+	}
+}
+
+# Única salida de n8n: la API de Gemini. No está abierta fuera de Docker.
+http://puerta:8081 {
+	@gemini path /v1beta/models /v1beta/models/*
+	handle @gemini {
+		reverse_proxy https://generativelanguage.googleapis.com {
+			header_up Host {upstream_hostport}
+			header_up -X-Forwarded-For
+			header_up -X-Forwarded-Host
+			header_up -X-Forwarded-Proto
+		}
+	}
+	handle {
+		respond 403
+	}
+}

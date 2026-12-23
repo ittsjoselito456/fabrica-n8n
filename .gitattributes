@@ -1,0 +1,6 @@
+* text=auto
+# iniciar.sh corre en Linux: con saltos de Windows no arranca
+*.sh text eol=lf
+Caddyfile text eol=lf
+*.bat text eol=crlf
+*.xlsx binary

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hablar con los agentes · Synkotech</title><link rel="stylesheet" href="estilo.css"></head><body>
+<header><h1>Hablar con los agentes</h1><label>Agente <select id="agente"></select></label></header>
+<main id="charla" aria-live="polite"></main>
+<footer>
+  <p id="estado" role="status">Pulsa el micrófono y habla</p>
+  <button id="micro" aria-label="Hablar"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.100A7 7 0 0 0 19 12Z"/></svg></button>
+  <div class="ops"><label><input type="checkbox" id="seguida"> Conversación seguida</label><label>Voz <select id="voz"></select></label></div>
+  <form id="escrito"><input id="texto" aria-label="Escribir pregunta" placeholder="O escribe la pregunta" autocomplete="off"><button>Enviar</button></form>
+</footer>
+<script type="module" src="voz.js"></script></body></html>

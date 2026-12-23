@@ -1,0 +1,414 @@
+{
+  "id": "synkoGuardar0001",
+  "name": "90 · Guardar información",
+  "nodes": [
+    {
+      "id": "65a613c9-9d07-5ad2-8d61-be4ce597cd5c",
+      "name": "Formulario",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "authentication": "n8nUserAuth",
+        "formTitle": "Guardar información",
+        "formDescription": "Lo que guardes aquí lo podrá consultar el agente del departamento.",
+        "formFields": {
+          "values": [
+            {
+              "fieldName": "departamento",
+              "fieldLabel": "Departamento",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Contabilidad / Finanzas"
+                  },
+                  {
+                    "option": "Recursos humanos"
+                  },
+                  {
+                    "option": "Subvenciones"
+                  },
+                  {
+                    "option": "Auditoría"
+                  },
+                  {
+                    "option": "Comercial"
+                  },
+                  {
+                    "option": "Fabricación"
+                  },
+                  {
+                    "option": "Desarrollo"
+                  },
+                  {
+                    "option": "Stocks"
+                  },
+                  {
+                    "option": "Regulatorio"
+                  },
+                  {
+                    "option": "Consumidor"
+                  },
+                  {
+                    "option": "Transferencia"
+                  },
+                  {
+                    "option": "Nuevas naves"
+                  },
+                  {
+                    "option": "Maquinaria"
+                  },
+                  {
+                    "option": "Fastacel"
+                  },
+                  {
+                    "option": "Mantenimiento"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldName": "tipo",
+              "fieldLabel": "Tipo",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Producto"
+                  },
+                  {
+                    "option": "Cliente"
+                  },
+                  {
+                    "option": "Proveedor"
+                  },
+                  {
+                    "option": "Máquina"
+                  },
+                  {
+                    "option": "Pedido"
+                  },
+                  {
+                    "option": "Procedimiento"
+                  },
+                  {
+                    "option": "Tarea"
+                  },
+                  {
+                    "option": "Otro"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldName": "titulo",
+              "fieldLabel": "Título o referencia",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldName": "contenido",
+              "fieldLabel": "Información",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldName": "responsable",
+              "fieldLabel": "Responsable",
+              "fieldType": "text",
+              "requiredField": false
+            },
+            {
+              "fieldName": "fecha",
+              "fieldLabel": "Fecha",
+              "fieldType": "date",
+              "requiredField": false
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Guardar"
+        }
+      },
+      "webhookId": "cc5ad6e6-d1d4-52ab-9758-8179b2d6574a"
+    },
+    {
+      "id": "80277da6-19f5-51f4-befe-8318c2f8f9eb",
+      "name": "Preparar tabla",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "fabrica_datos",
+        "columns": {
+          "column": [
+            {
+              "name": "departamento",
+              "type": "string"
+            },
+            {
+              "name": "tipo",
+              "type": "string"
+            },
+            {
+              "name": "titulo",
+              "type": "string"
+            },
+            {
+              "name": "contenido",
+              "type": "string"
+            },
+            {
+              "name": "responsable",
+              "type": "string"
+            },
+            {
+              "name": "fecha",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "1ad0a1ab-c259-5688-85f3-07d92a2d6264",
+      "name": "Datos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9a0e6f83-aaf5-5cf9-8369-69915d842b35",
+              "name": "departamento",
+              "value": "={{ $('Formulario').first().json.departamento ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "fde48f3d-fd16-5207-b2d2-361011322867",
+              "name": "tipo",
+              "value": "={{ $('Formulario').first().json.tipo ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "405b0bd2-b0b3-528b-a8a1-7d93d52f7408",
+              "name": "titulo",
+              "value": "={{ $('Formulario').first().json.titulo ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "35a2961d-440f-54b6-b4d2-bc669a71dbbf",
+              "name": "contenido",
+              "value": "={{ $('Formulario').first().json.contenido ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "73b62eb1-6c39-5901-abb9-d34f28842b97",
+              "name": "responsable",
+              "value": "={{ $('Formulario').first().json.responsable ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "d909959e-0f32-5504-b5bd-6d6f03e4b67e",
+              "name": "fecha",
+              "value": "={{ $('Formulario').first().json.fecha ?? '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "abea1af9-3822-5be2-8a60-3e78dc7818c5",
+      "name": "Guardar en la tabla",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        680,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "fabrica_datos"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "departamento": "={{ $json.departamento }}",
+            "tipo": "={{ $json.tipo }}",
+            "titulo": "={{ $json.titulo }}",
+            "contenido": "={{ $json.contenido }}",
+            "responsable": "={{ $json.responsable }}",
+            "fecha": "={{ $json.fecha }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "departamento",
+              "displayName": "departamento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "titulo",
+              "displayName": "titulo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "contenido",
+              "displayName": "contenido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "responsable",
+              "displayName": "responsable",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "64b53706-c0c3-5564-bac5-02e9ac54b322",
+      "name": "Confirmación",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        900,
+        0
+      ],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "Guardado",
+        "completionMessage": "El agente ya puede consultarlo.",
+        "options": {}
+      },
+      "executeOnce": true,
+      "webhookId": "b1cb42a6-dc9e-52d1-ae29-9d975d7293e1"
+    }
+  ],
+  "connections": {
+    "Formulario": {
+      "main": [
+        [
+          {
+            "node": "Preparar tabla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar tabla": {
+      "main": [
+        [
+          {
+            "node": "Datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos": {
+      "main": [
+        [
+          {
+            "node": "Guardar en la tabla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar en la tabla": {
+      "main": [
+        [
+          {
+            "node": "Confirmación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
